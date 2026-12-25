@@ -47,15 +47,11 @@ test('hovering a cut-off simdref cell exposes its full value', async ({ page }) 
   await expect(page.locator('#run')).toBeEnabled({ timeout: 60000 });
   await page.locator('#run').click();
   await expect(page.locator('#run')).toHaveText('Run', { timeout: 60000 });
-  // Wait for the column to render its cells. The live values may still be
-  // resolving, and their length and the host font vary, so the test sets its
-  // own long value and a narrow column to make one cell cut off for sure.
-  await expect
-    .poll(
-      () => page.evaluate(() => document.querySelectorAll('#simdref-col .simdref-val').length),
-      { timeout: 60000 }
-    )
-    .toBeGreaterThan(0);
+  // Wait until the live values, or 'unknown', replace the '…' cells: this
+  // redraws the column and would drop the long value. The length of a value
+  // and the host font vary, so the test sets its own long value and a narrow
+  // column to make one cell cut off for sure.
+  await expect(page.locator('#simdref-col .simdref-val').first()).not.toHaveText('…', { timeout: 60000 });
   const full = 'a'.repeat(200);
   await page.addStyleTag({ content: '#simdref-col { width: 60px !important; }' });
   await page.evaluate((v) => {
